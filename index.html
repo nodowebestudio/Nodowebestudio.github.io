@@ -420,6 +420,8 @@ footer .legal a{color:inherit;text-decoration:underline}
     <form id="form" action="https://formsubmit.co/nodoweb.estudio@gmail.com" method="POST" novalidate>
       <input type="hidden" name="_subject" value="Nueva solicitud de presupuesto desde la web">
       <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="">
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label>Nombre<input id="f-nombre" name="nombre" autocomplete="name" required></label>
       <label>Teléfono<input id="f-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel"></label>
@@ -518,23 +520,11 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 const form = document.getElementById('form'), msg = document.getElementById('msg'), btn = document.getElementById('send');
 const show = (cls, html) => { msg.className = 'msg ' + cls; msg.innerHTML = html; };
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  if (!form.checkValidity()) { show('err', 'Rellena tu nombre, tu correo, una breve descripción del proyecto y acepta el uso de tus datos.'); form.reportValidity(); return; }
-  if (form._honey.value) return;
-  const data = Object.fromEntries(new FormData(form));
-  btn.disabled = true; btn.textContent = 'Enviando…';
-  try {
-    const r = await fetch('https://formsubmit.co/ajax/' + EMAIL, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(data)});
-    if (!r.ok) throw new Error();
-    show('ok', '¡Gracias! Hemos recibido tu solicitud. Te responderemos en menos de 24 horas.');
-    form.reset();
-  } catch {
-    const body = `Nombre: ${data.nombre}\nTeléfono: ${data.telefono}\nCorreo: ${data.email}\nQué necesito: ${data.tipo_de_web}\nPresupuesto: ${data.presupuesto}\n\n${data.mensaje}`;
-    const href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Solicitud de presupuesto') + '&body=' + encodeURIComponent(body);
-    show('err', `No hemos podido enviar el formulario. Puedes <a href="${href}">enviárnoslo por correo</a> a ${EMAIL} o llamarnos al 617 230 100.`);
-  }
-  btn.disabled = false; btn.textContent = 'Enviar solicitud';
+form.addEventListener('submit', e => {
+  if (!form.checkValidity()) { e.preventDefault(); show('err', 'Rellena tu nombre, tu correo, una breve descripción del proyecto y acepta el uso de tus datos.'); form.reportValidity(); return; }
+  if (form._honey.value) { e.preventDefault(); return; }
+  form._next.value = location.origin + location.pathname.replace(/[^/]*$/, '') + 'gracias.html';
+  btn.textContent = 'Enviando…';
 });
 }
 </script>
